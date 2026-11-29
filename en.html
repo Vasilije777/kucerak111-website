@@ -314,8 +314,8 @@
                     <a href="#rezervacija" class="inline-block bg-kucerak-moss text-kucerak-beige px-8 py-4 rounded-md font-medium hover:bg-kucerak-olive transition shadow-lg">Check available dates</a>
                 </div>
                 <div class="flex justify-center">
-                    <video id="videoPlayer" aria-label="Tour of the Kućerak 111 complex" class="w-full max-w-[17rem] sm:max-w-xs aspect-[9/16] rounded-2xl shadow-xl bg-black object-cover" controls playsinline preload="metadata" poster="slike/video-poster.jpg">
-                        <source src="video/obilazak.mp4" type="video/mp4">
+                    <video id="videoPlayer" aria-label="Tour of the Kućerak 111 complex" class="w-full max-w-[17rem] sm:max-w-xs aspect-[9/16] rounded-2xl shadow-xl bg-black object-contain" controls playsinline preload="metadata" poster="slike/video-poster.jpg">
+                        <source src="video/obilazak.mp4" type="video/mp4" onerror="this.closest('section').classList.add('hidden')">
                     </video>
                 </div>
             </div>
