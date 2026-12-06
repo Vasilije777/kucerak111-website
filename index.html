@@ -288,10 +288,10 @@
                 </div>
 
                 <!-- KARUSEL KOJI KLIZI UDESNO (SLIDE TRANSLATION) -->
-                <div id="yardKarusel" class="relative rounded-xl overflow-hidden border border-kucerak-sand/40 shadow-lg aspect-[4/3] max-h-[560px] w-full bg-kucerak-dark group cursor-pointer" onclick="openYardLightbox()">
+                <div id="yardKarusel" class="relative isolate rounded-xl overflow-hidden border border-kucerak-sand/40 shadow-lg aspect-[4/3] max-h-[560px] w-full bg-kucerak-dark group cursor-pointer" onclick="openYardLightbox()">
                     
                     <!-- Traka sa slikama koja se pomera levo-desno -->
-                    <div id="yardSlider" class="flex w-full h-full transition-transform duration-700 ease-in-out"></div>
+                    <div id="yardSlider" class="absolute inset-0 flex transition-transform duration-700 ease-in-out"></div>
 
                     <div class="absolute top-3 right-3 sm:top-auto sm:bottom-4 sm:right-4 bg-black/60 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm z-10 flex items-center gap-1">
                         <i class="fa-solid fa-expand"></i> Klikni za celu galeriju
@@ -979,7 +979,7 @@
             if (!slider) return;
             const en = document.documentElement.lang === 'en';
             slider.innerHTML = yardImages.map((im, i) =>
-                `<div class="min-w-full h-full flex-shrink-0"><img ${i === 0 ? '' : 'loading="lazy" '}decoding="async" src="${im.src}" alt="${en ? im.altEn : im.alt}" class="w-full h-full object-cover"></div>`
+                `<div class="relative min-w-full h-full flex-shrink-0"><img ${i === 0 ? '' : 'loading="lazy" '}decoding="async" src="${im.src}" alt="${en ? im.altEn : im.alt}" class="absolute inset-0 w-full h-full object-cover"></div>`
             ).join('');
             if (tacke) tacke.innerHTML = yardImages.map((im, i) =>
                 `<button type="button" onclick="event.stopPropagation(); idiNaSliku(${i})" aria-label="${en ? 'Image' : 'Slika'} ${i + 1}" class="p-1"><span class="block w-2.5 h-2.5 ${i === 0 ? 'bg-white' : 'bg-white/50'} rounded-full transition-all duration-300" id="dot${i}"></span></button>`
