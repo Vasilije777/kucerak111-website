@@ -621,9 +621,10 @@
 
                 <!-- Web3Forms -->
                 <input type="hidden" name="access_key" value="76202b6e-afe0-4e07-97ea-c0a5f796e3ab">
-                <input type="hidden" name="subject" value="Nova rezervacija sa sajta Kućerak 111">
+                <input type="hidden" id="mejlNaslov" name="subject" value="Nova rezervacija sa sajta Kućerak 111">
                 <input type="hidden" name="from_name" value="Kućerak 111 Sajt">
                 <input type="hidden" name="redirect" value="hvala-en.html">
+                <input type="hidden" id="mejlRezime" name="Rezime" value="">
 
                 <!-- Zamka za spam botove -->
                 <div style="display:none;" aria-hidden="true">
@@ -648,13 +649,16 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
                         <label for="dolazak" class="block text-xs font-semibold uppercase tracking-wider text-kucerak-olive mb-2">Arrival Date</label>
-                        <input type="date" id="dolazak" name="Dolazak" required placeholder="Select date" class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm text-kucerak-dark">
+                        <input type="date" id="dolazak" required placeholder="Select date" class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm text-kucerak-dark">
                     </div>
                     <div>
                         <label for="odlazak" class="block text-xs font-semibold uppercase tracking-wider text-kucerak-olive mb-2">Departure Date</label>
-                        <input type="date" id="odlazak" name="Odlazak" required placeholder="Select date" class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm text-kucerak-dark">
+                        <input type="date" id="odlazak" required placeholder="Select date" class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm text-kucerak-dark">
                     </div>
                 </div>
+
+                <input type="hidden" id="mejlDolazak" name="Dolazak" value="">
+                <input type="hidden" id="mejlOdlazak" name="Odlazak" value="">
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                     <div>
@@ -697,7 +701,7 @@
 
                 <div>
                     <label for="smeštajSelektor" class="block text-xs font-semibold uppercase tracking-wider text-kucerak-olive mb-2">Select Accommodation</label>
-                    <select id="smeštajSelektor" name="Izabrani Smeštaj" class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm cursor-pointer" style="min-height: 46px;">
+                    <select id="smeštajSelektor" class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm cursor-pointer" style="min-height: 46px;">
                         <option value="bilo-koji">Any available apartment</option>
                         <option value="plavi">Blue Apartment</option>
                         <option value="zeleni">Green Apartment</option>
@@ -705,6 +709,7 @@
                         <option value="dva-apartmana">Two apartments (any two available)</option>
                         <option value="ceo-kompleks">Entire Complex (All 3 apartments)</option>
                     </select>
+                    <input type="hidden" id="mejlSmestaj" name="Izabrani smeštaj" value="">
                     <p id="smestajNapomena" class="hidden text-xs text-kucerak-moss mt-2"></p>
                 </div>
 
@@ -1301,6 +1306,44 @@ const MSG = (document.documentElement.lang === 'en') ? {
             input.value = input.value.replace(/[^0-9+\s\-]/g, '');
         }
 
+        function datumLepo(iso) {
+            const [g, m, d] = iso.split('-');
+            return `${d}.${m}.${g}.`;
+        }
+
+        // Priprema pregledan mejl za vlasnika: naslov, kratak rezime na vrhu i čitljivi datumi i smeštaj (uvek na srpskom)
+        function pripremiMejl() {
+            const vr = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+            const postavi = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+            const imena = { 'bilo-koji': 'Bilo koji slobodan apartman', 'plavi': 'Plavi apartman', 'zeleni': 'Zeleni apartman', 'zuti': 'Žuti apartman', 'dva-apartmana': 'Dva apartmana', 'ceo-kompleks': 'Ceo kompleks (sva 3 apartmana)' };
+            const dol = vr('dolazak'), odl = vr('odlazak');
+            if (!dol || !odl) return;
+            const smestaj = imena[vr('smeštajSelektor')] || vr('smeštajSelektor');
+            const noci = Math.round((new Date(odl + 'T00:00:00') - new Date(dol + 'T00:00:00')) / 86400000);
+            const odDan = dol.slice(0, 4) === odl.slice(0, 4) ? datumLepo(dol).slice(0, 6) : datumLepo(dol);
+            const period = `${odDan}–${datumLepo(odl)}`;
+            const deca = parseInt(vr('deca'), 10) || 0;
+            const uzrasti = Array.from(document.querySelectorAll('#uzrastDece select')).map(s => s.value).filter(Boolean);
+            const ljubimac = document.querySelector('input[name="Ljubimac"]');
+            const automobili = parseInt(vr('automobili'), 10) || 0;
+            const cena = vr('procenjenaCena');
+
+            const delovi = [
+                `${period} (${noci} ${noci === 1 ? 'noćenje' : 'noćenja'})`,
+                smestaj,
+                `odrasli: ${vr('odrasli')}` + (deca ? `, deca: ${deca}` + (uzrasti.length ? ` (${uzrasti.join(', ')})` : '') : ''),
+            ];
+            if (ljubimac && ljubimac.checked) delovi.push('dolazi sa ljubimcem');
+            if (automobili) delovi.push(`automobila: ${automobili}`);
+            if (cena) delovi.push(`okvirna cena: ${cena}`);
+
+            postavi('mejlRezime', delovi.join(' · '));
+            postavi('mejlDolazak', datumLepo(dol));
+            postavi('mejlOdlazak', datumLepo(odl));
+            postavi('mejlSmestaj', smestaj);
+            postavi('mejlNaslov', `Nova rezervacija: ${vr('f-ime')} · ${period} · ${smestaj}`);
+        }
+
         function validirajDatume(event) {
             // 1. Honeypot (zaštita od botova)
             const zamka = document.getElementById('praznoPolje');
@@ -1334,6 +1377,7 @@ const MSG = (document.documentElement.lang === 'en') ? {
             // 5. Cena ide u mejl
             const poljeCena = document.getElementById('procenjenaCena');
             if (poljeCena) poljeCena.value = cenaZaMejl();
+            pripremiMejl();
 
             try { localStorage.setItem('vremePoslednjegUpita', String(sada)); } catch (e) {}
 
