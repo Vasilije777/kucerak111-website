@@ -622,11 +622,12 @@
             <form action="https://api.web3forms.com/submit" method="POST" id="bookingForm" class="space-y-6" onsubmit="return validirajDatume(event)">
 
                 <!-- Web3Forms -->
-                <input type="hidden" name="access_key" value="76202b6e-afe0-4e07-97ea-c0a5f796e3ab">
-                <input type="hidden" id="mejlNaslov" name="subject" value="Nova rezervacija sa sajta Kućerak 111">
-                <input type="hidden" name="from_name" value="Kućerak 111 Sajt">
-                <input type="hidden" name="redirect" value="hvala.html">
-                <input type="hidden" id="mejlRezime" name="Rezime" value="">
+    <input type="hidden" name="access_key" value="76202b6e-afe0-4e07-97ea-c0a5f796e3ab">
+    <input type="hidden" id="mejlNaslov" name="subject" value="Nova rezervacija — Kućerak 111">
+    <input type="hidden" id="mejlOdKoga" name="from_name" value="Kućerak 111 Sajt">
+    <input type="hidden" id="mejlReplyTo" name="replyto" value="">
+    <input type="hidden" name="redirect" value="hvala.html">
+    <input type="hidden" id="mejlRezime" name="Rezime" value="">
 
                 <!-- Zamka za spam botove -->
                 <div style="display:none;" aria-hidden="true">
@@ -1314,13 +1315,23 @@ const MSG = (document.documentElement.lang === 'en') ? {
             return `${d}.${m}.${g}.`;
         }
 
-        // Priprema pregledan mejl za vlasnika: naslov, kratak rezime na vrhu i čitljivi datumi i smeštaj (uvek na srpskom)
+       // Priprema pregledan mejl za vlasnika: naslov, kratak rezime na vrhu i čitljivi datumi i smeštaj (uvek na srpskom)
         function pripremiMejl() {
             const vr = id => { const e = document.getElementById(id); return e ? e.value : ''; };
             const postavi = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
-            const imena = { 'bilo-koji': 'Bilo koji slobodan apartman', 'plavi': 'Plavi apartman', 'zeleni': 'Zeleni apartman', 'zuti': 'Žuti apartman', 'dva-apartmana': 'Dva apartmana', 'ceo-kompleks': 'Ceo kompleks (sva 3 apartmana)' };
+            const imena = {
+                'bilo-koji': 'Bilo koji slobodan apartman',
+                'plavi': 'Plavi apartman',
+                'zeleni': 'Zeleni apartman',
+                'zuti': 'Žuti apartman',
+                'dva-apartmana': 'Dva apartmana',
+                'ceo-kompleks': 'Ceo kompleks (sva 3 apartmana)'
+            };
             const dol = vr('dolazak'), odl = vr('odlazak');
             if (!dol || !odl) return;
+
+            const ime = vr('f-ime').trim();
+            const emailGost = vr('f-email').trim();
             const smestaj = imena[vr('smeštajSelektor')] || vr('smeštajSelektor');
             const noci = Math.round((new Date(odl + 'T00:00:00') - new Date(dol + 'T00:00:00')) / 86400000);
             const odDan = dol.slice(0, 4) === odl.slice(0, 4) ? datumLepo(dol).slice(0, 6) : datumLepo(dol);
@@ -1334,17 +1345,19 @@ const MSG = (document.documentElement.lang === 'en') ? {
             const delovi = [
                 `${period} (${noci} ${noci === 1 ? 'noćenje' : 'noćenja'})`,
                 smestaj,
-                `odrasli: ${vr('odrasli')}` + (deca ? `, deca: ${deca}` + (uzrasti.length ? ` (${uzrasti.join(', ')})` : '') : ''),
+                `odrasli: ${vr('odrasli')}` + (deca ? `, deca: ${deca}` + (uzrasti.length ? ` (${uzrasti.join(', ')})` : '') : '')
             ];
             if (ljubimac && ljubimac.checked) delovi.push('dolazi sa ljubimcem');
             if (automobili) delovi.push(`automobila: ${automobili}`);
             if (cena) delovi.push(`okvirna cena: ${cena}`);
 
-            postavi('mejlRezime', delovi.join(' · '));
+            postavi('mejlRezime', delovi.join(' | '));
             postavi('mejlDolazak', datumLepo(dol));
             postavi('mejlOdlazak', datumLepo(odl));
             postavi('mejlSmestaj', smestaj);
-            postavi('mejlNaslov', `Nova rezervacija: ${vr('f-ime')} · ${period} · ${smestaj}`);
+            postavi('mejlOdKoga', ime ? `${ime} · Kućerak 111` : 'Kućerak 111 Sajt');
+            if (emailGost) postavi('mejlReplyTo', emailGost);
+            postavi('mejlNaslov', `Kućerak 111 · ${period} (${noci}n) · ${ime || 'Gost'}`);
         }
 
         function validirajDatume(event) {
