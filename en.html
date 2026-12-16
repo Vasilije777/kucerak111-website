@@ -624,7 +624,14 @@
                 <input type="hidden" id="mejlNaslov" name="subject" value="Nova rezervacija sa sajta Kućerak 111">
                 <input type="hidden" name="from_name" value="Kućerak 111 Sajt">
                 <input type="hidden" name="redirect" value="hvala-en.html">
-                <input type="hidden" id="mejlRezime" name="Rezime" value="">
+                <!-- Polja koja stižu u mejl (popunjava skripta pri slanju) -->
+                <input type="hidden" id="mejlGost" data-ime="Gost">
+                <input type="hidden" id="mejlTelefon" data-ime="Telefon">
+                <input type="hidden" id="mejlTermin" data-ime="Termin">
+                <input type="hidden" id="mejlSmestaj" data-ime="Smeštaj">
+                <input type="hidden" id="mejlGosti" data-ime="Gosti">
+                <input type="hidden" id="mejlDodatno" data-ime="Dodatno">
+                <input type="hidden" id="mejlCena" data-ime="Okvirna cena">
 
                 <!-- Zamka za spam botove -->
                 <div style="display:none;" aria-hidden="true">
@@ -635,11 +642,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
                         <label for="f-ime" class="block text-xs font-semibold uppercase tracking-wider text-kucerak-olive mb-2">Full Name</label>
-                        <input type="text" id="f-ime" name="Ime i Prezime" autocomplete="name" required class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm" placeholder="e.g. John Doe">
+                        <input type="text" id="f-ime" autocomplete="name" required class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm" placeholder="e.g. John Doe">
                     </div>
                     <div>
                         <label for="f-tel" class="block text-xs font-semibold uppercase tracking-wider text-kucerak-olive mb-2">Phone Number (WhatsApp/Viber)</label>
-                        <input type="tel" id="f-tel" name="Telefon" autocomplete="tel" inputmode="tel" required pattern="[0-9+\s\-]+"
+                        <input type="tel" id="f-tel" autocomplete="tel" inputmode="tel" required pattern="[0-9+\s\-]+"
                             oninput="this.setCustomValidity(''); checkPhone(this);"
                             oninvalid="this.setCustomValidity('Wrong number format! Please enter a valid phone number (e.g., +381 65 2716277)')"
                             class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm" placeholder="+381 65 2716277">
@@ -657,15 +664,12 @@
                     </div>
                 </div>
 
-                <input type="hidden" id="mejlDolazak" name="Dolazak" value="">
-                <input type="hidden" id="mejlOdlazak" name="Odlazak" value="">
-
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                     <div>
                         <label for="odrasli" class="block text-xs font-semibold uppercase tracking-wider text-kucerak-olive mb-2">Number of adults</label>
                         <div class="flex items-stretch border border-kucerak-sand rounded overflow-hidden bg-kucerak-beige/50">
                             <button type="button" onclick="promeniBroj('odrasli', -1)" aria-label="Decrease" class="w-12 text-xl text-kucerak-olive hover:bg-kucerak-sand transition">−</button>
-                            <input type="number" id="odrasli" name="Broj odraslih" min="1" max="12" value="2" required inputmode="numeric" class="no-spin w-full py-3 text-center text-sm bg-transparent focus:outline-none">
+                            <input type="number" id="odrasli" min="1" max="12" value="2" required inputmode="numeric" class="no-spin w-full py-3 text-center text-sm bg-transparent focus:outline-none">
                             <button type="button" onclick="promeniBroj('odrasli', 1)" aria-label="Increase" class="w-12 text-xl text-kucerak-olive hover:bg-kucerak-sand transition">+</button>
                         </div>
                     </div>
@@ -673,13 +677,13 @@
                         <label for="deca" class="block text-xs font-semibold uppercase tracking-wider text-kucerak-olive mb-2">Number of children</label>
                         <div class="flex items-stretch border border-kucerak-sand rounded overflow-hidden bg-kucerak-beige/50">
                             <button type="button" onclick="promeniBroj('deca', -1)" aria-label="Decrease" class="w-12 text-xl text-kucerak-olive hover:bg-kucerak-sand transition">−</button>
-                            <input type="number" id="deca" name="Broj dece" min="0" max="6" value="0" inputmode="numeric" class="no-spin w-full py-3 text-center text-sm bg-transparent focus:outline-none">
+                            <input type="number" id="deca" min="0" max="6" value="0" inputmode="numeric" class="no-spin w-full py-3 text-center text-sm bg-transparent focus:outline-none">
                             <button type="button" onclick="promeniBroj('deca', 1)" aria-label="Increase" class="w-12 text-xl text-kucerak-olive hover:bg-kucerak-sand transition">+</button>
                         </div>
                     </div>
                     <div>
                         <label for="f-email" class="block text-xs font-semibold uppercase tracking-wider text-kucerak-olive mb-2">E-mail (optional)</label>
-                        <input type="email" id="f-email" name="email" autocomplete="email" class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm" placeholder="name@example.com">
+                        <input type="email" id="f-email" data-ime="email" autocomplete="email" class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm" placeholder="name@example.com">
                     </div>
                 </div>
 
@@ -687,14 +691,14 @@
                 <div id="uzrastDece" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
 
                 <label class="flex items-center gap-3 text-sm text-kucerak-olive cursor-pointer">
-                    <input type="checkbox" name="Ljubimac" value="Da" class="w-4 h-4" style="accent-color:#556B2F;"> I am traveling with a pet
+                    <input type="checkbox" id="ljubimac" class="w-4 h-4" style="accent-color:#556B2F;"> I am traveling with a pet
                 </label>
 
                 <div class="sm:w-1/3">
                     <label for="automobili" class="block text-xs font-semibold uppercase tracking-wider text-kucerak-olive mb-2">Number of cars (optional)</label>
                     <div class="flex items-stretch border border-kucerak-sand rounded overflow-hidden bg-kucerak-beige/50">
                             <button type="button" onclick="promeniBroj('automobili', -1)" aria-label="Decrease" class="w-12 text-xl text-kucerak-olive hover:bg-kucerak-sand transition">−</button>
-                            <input type="number" id="automobili" name="Broj automobila" min="0" max="6" value="1" inputmode="numeric" class="no-spin w-full py-3 text-center text-sm bg-transparent focus:outline-none">
+                            <input type="number" id="automobili" min="0" max="6" value="1" inputmode="numeric" class="no-spin w-full py-3 text-center text-sm bg-transparent focus:outline-none">
                             <button type="button" onclick="promeniBroj('automobili', 1)" aria-label="Increase" class="w-12 text-xl text-kucerak-olive hover:bg-kucerak-sand transition">+</button>
                         </div>
                 </div>
@@ -709,18 +713,17 @@
                         <option value="dva-apartmana">Two apartments (any two available)</option>
                         <option value="ceo-kompleks">Entire Complex (All 3 apartments)</option>
                     </select>
-                    <input type="hidden" id="mejlSmestaj" name="Izabrani smeštaj" value="">
                     <p id="smestajNapomena" class="hidden text-xs text-kucerak-moss mt-2"></p>
                 </div>
 
                 <div>
                     <label for="f-napomena" class="block text-xs font-semibold uppercase tracking-wider text-kucerak-olive mb-2">Special Requests / Notes</label>
-                    <textarea id="f-napomena" name="Napomena" rows="3" class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm" placeholder="e.g. Traveling with pets, baby cot needed, event organization details..."></textarea>
+                    <textarea id="f-napomena" data-ime="Napomena" rows="3" class="w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm" placeholder="e.g. Traveling with pets, baby cot needed, event organization details..."></textarea>
                 </div>
 
                 <!-- Procena cene -->
                 <div id="procenaCene" class="bg-kucerak-sand/50 border border-dashed border-kucerak-moss/40 rounded-lg p-4 text-sm text-kucerak-olive" aria-live="polite">Select arrival and departure dates to see an estimated price.</div>
-                <input type="hidden" id="procenjenaCena" name="Procenjena cena" value="">
+                <input type="hidden" id="procenjenaCena" value="">
 
                 <div class="pt-2 flex justify-center">
                     <button type="submit" id="posaljiBtn" data-tekst="Send Booking Inquiry" class="w-full sm:w-auto px-12 py-3.5 bg-kucerak-olive hover:bg-kucerak-moss disabled:opacity-60 disabled:cursor-not-allowed text-kucerak-beige font-bold uppercase tracking-widest text-sm rounded transition shadow-md">
@@ -1311,10 +1314,11 @@ const MSG = (document.documentElement.lang === 'en') ? {
             return `${d}.${m}.${g}.`;
         }
 
-        // Priprema pregledan mejl za vlasnika: naslov, kratak rezime na vrhu i čitljivi datumi i smeštaj (uvek na srpskom)
+        // Priprema pregledan mejl za vlasnika: samo najvažnija polja, čitljivo i uvek na srpskom
         function pripremiMejl() {
             const vr = id => { const e = document.getElementById(id); return e ? e.value : ''; };
-            const postavi = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+            // upisuje vrednost; polje se šalje (dobija ime) samo ako nije prazno, pa prazni redovi ne ulaze u mejl
+            const postavi = (id, v) => { const e = document.getElementById(id); if (!e) return; e.value = v; e.name = v ? e.dataset.ime : ''; };
             const imena = { 'bilo-koji': 'Bilo koji slobodan apartman', 'plavi': 'Plavi apartman', 'zeleni': 'Zeleni apartman', 'zuti': 'Žuti apartman', 'dva-apartmana': 'Dva apartmana', 'ceo-kompleks': 'Ceo kompleks (sva 3 apartmana)' };
             const dol = vr('dolazak'), odl = vr('odlazak');
             if (!dol || !odl) return;
@@ -1324,24 +1328,25 @@ const MSG = (document.documentElement.lang === 'en') ? {
             const period = `${odDan}–${datumLepo(odl)}`;
             const deca = parseInt(vr('deca'), 10) || 0;
             const uzrasti = Array.from(document.querySelectorAll('#uzrastDece select')).map(s => s.value).filter(Boolean);
-            const ljubimac = document.querySelector('input[name="Ljubimac"]');
+            const ljubimac = document.getElementById('ljubimac');
             const automobili = parseInt(vr('automobili'), 10) || 0;
-            const cena = vr('procenjenaCena');
 
-            const delovi = [
-                `${period} (${noci} ${noci === 1 ? 'noćenje' : 'noćenja'})`,
-                smestaj,
-                `odrasli: ${vr('odrasli')}` + (deca ? `, deca: ${deca}` + (uzrasti.length ? ` (${uzrasti.join(', ')})` : '') : ''),
-            ];
-            if (ljubimac && ljubimac.checked) delovi.push('dolazi sa ljubimcem');
-            if (automobili) delovi.push(`automobila: ${automobili}`);
-            if (cena) delovi.push(`okvirna cena: ${cena}`);
+            const gosti = `Odrasli: ${vr('odrasli')}` + (deca ? ` · Deca: ${deca}` + (uzrasti.length ? ` (${uzrasti.join(', ')})` : '') : '');
+            const dodatno = [];
+            if (ljubimac && ljubimac.checked) dodatno.push('dolazi sa ljubimcem');
+            if (automobili) dodatno.push(`automobila: ${automobili}`);
 
-            postavi('mejlRezime', delovi.join(' · '));
-            postavi('mejlDolazak', datumLepo(dol));
-            postavi('mejlOdlazak', datumLepo(odl));
+            postavi('mejlGost', vr('f-ime').trim());
+            postavi('mejlTelefon', vr('f-tel').trim());
+            postavi('mejlTermin', `${period} (${noci} ${noci === 1 ? 'noćenje' : 'noćenja'})`);
             postavi('mejlSmestaj', smestaj);
-            postavi('mejlNaslov', `Nova rezervacija: ${vr('f-ime')} · ${period} · ${smestaj}`);
+            postavi('mejlGosti', gosti);
+            postavi('mejlDodatno', dodatno.join(' · '));
+            postavi('mejlCena', vr('procenjenaCena'));
+            postavi('f-email', vr('f-email').trim());
+            postavi('f-napomena', vr('f-napomena').trim());
+            const naslov = document.getElementById('mejlNaslov');
+            if (naslov) naslov.value = `Nova rezervacija: ${vr('f-ime').trim()} · ${period} · ${smestaj}`;
         }
 
         function validirajDatume(event) {
@@ -1455,7 +1460,6 @@ const MSG = (document.documentElement.lang === 'en') ? {
                 lbl.className = 'block text-xs font-semibold uppercase tracking-wider text-kucerak-olive mb-2';
                 lbl.textContent = en ? `Child ${i + 1} – age` : `Dete ${i + 1} – uzrast`;
                 const sel = document.createElement('select');
-                sel.name = 'Dete ' + (i + 1) + ' uzrast';
                 sel.required = true;
                 sel.className = 'w-full px-4 py-3 border border-kucerak-sand rounded focus:outline-none focus:border-kucerak-olive bg-kucerak-beige/50 text-sm cursor-pointer';
                 const ph = document.createElement('option');
